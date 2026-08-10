@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Challan {{ violation.challan_id[:8] }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-semibold mb-0"><i class="bi bi-receipt"></i> Digital Challan</h4>
+  <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Back to History
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm challan-card" id="challan-print">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-4">
+          <div>
+            <h5 class="fw-bold mb-0">Traffic Violation Challan</h5>
+            <span class="text-muted small">Challan ID: {{ violation.challan_id }}</span>
+          </div>
+          {% if violation.status == 'Paid' %}
+            <span class="badge text-bg-success fs-6">PAID</span>
+          {% else %}
+            <span class="badge text-bg-danger fs-6">UNPAID</span>
+          {% endif %}
+        </div>
+
+        <div class="row">
+          <div class="col-md-7">
+            <table class="table table-borderless mb-0">
+              <tbody>
+                <tr><td class="text-muted">Vehicle Number</td><td class="fw-semibold">{{ violation.vehicle_number }}</td></tr>
+                <tr><td class="text-muted">Violation Type</td><td class="fw-semibold">{{ violation.violation_type }}</td></tr>
+                <tr><td class="text-muted">Location</td><td class="fw-semibold">{{ violation.location }}</td></tr>
+                <tr><td class="text-muted">Date</td><td class="fw-semibold">{{ violation.violation_date.strftime('%d-%m-%Y') }}</td></tr>
+                <tr><td class="text-muted">Fine Amount</td><td class="fw-semibold">₹{{ "%.2f"|format(violation.fine_amount) }}</td></tr>
+                <tr><td class="text-muted">Issuing Officer</td><td class="fw-semibold">{{ violation.officer.username if violation.officer else '—' }}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col-md-5 text-center">
+            <p class="text-muted small mb-2">Scan to view live payment status</p>
+            <img src="{{ url_for('qrcode_image', challan_id=violation.challan_id) }}"
+                 alt="QR Code" class="img-fluid border rounded p-2 bg-white" style="max-width:200px;">
+            <p class="small text-break mt-2">
+              <a href="{{ public_url }}" target="_blank">{{ public_url }}</a>
+            </p>
+          </div>
+        </div>
+
+        <hr>
+        <div class="d-flex justify-content-between align-items-center">
+          <form method="POST" action="{{ url_for('update_status', violation_id=violation.id) }}">
+            {% if violation.status == 'Unpaid' %}
+            <button type="submit" class="btn btn-success btn-sm">
+              <i class="bi bi-check-circle"></i> Mark as Paid
+            </button>
+            {% else %}
+            <button type="submit" class="btn btn-outline-warning btn-sm">
+              <i class="bi bi-arrow-counterclockwise"></i> Mark as Unpaid
+            </button>
+            {% endif %}
+          </form>
+          <button onclick="window.print()" class="btn btn-outline-primary btn-sm no-print">
+            <i class="bi bi-printer"></i> Print Challan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
