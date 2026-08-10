@@ -1,0 +1,34 @@
+body {
+  background-color: #f4f6f9;
+}
+
+.app-navbar {
+  background: linear-gradient(90deg, #1e3a8a, #2563eb);
+}
+
+.stat-card {
+  border-radius: 12px;
+  transition: transform 0.15s ease;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+}
+
+.card {
+  border-radius: 12px;
+}
+
+.challan-card {
+  border-radius: 16px;
+}
+
+.public-status-bg {
+  background: linear-gradient(135deg, #eef2ff, #f4f6f9);
+  min-height: 100vh;
+}
+
+@media print {
+  .no-print, nav, footer {
+    display: none !important;
+  }
+}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Violation History{% endblock %}
+{% block content %}
+
+<h4 class="fw-semibold mb-4"><i class="bi bi-search"></i> View / Search Violation History</h4>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="GET" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label small text-muted">Vehicle Number</label>
+        <input type="text" name="vehicle_number" class="form-control" placeholder="Search vehicle..."
+               value="{{ filters.vehicle_number or '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted">Violation Type</label>
+        <select name="violation_type" class="form-select">
+          <option value="">All Types</option>
+          {% for vt in violation_types %}
+          <option value="{{ vt }}" {% if filters.violation_type == vt %}selected{% endif %}>{{ vt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All</option>
+          <option value="Paid" {% if filters.status == 'Paid' %}selected{% endif %}>Paid</option>
+          <option value="Unpaid" {% if filters.status == 'Unpaid' %}selected{% endif %}>Unpaid</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">From Date</label>
+        <input type="date" name="date_from" class="form-control" value="{{ filters.date_from or '' }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">To Date</label>
+        <input type="date" name="date_to" class="form-control" value="{{ filters.date_to or '' }}">
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-funnel"></i> Apply Filters
+        </button>
+        <a href="{{ url_for('history') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-list-ul"></i> Results</span>
+    <span class="text-muted small">{{ violations|length }} record(s) found</span>
+  </div>
+  <div class="card-body p-0">
+    {% if violations %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Vehicle No.</th>
+            <th>Violation</th>
+            <th>Location</th>
+            <th>Date</th>
+            <th>Fine</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in violations %}
+          <tr>
+            <td class="fw-semibold">{{ v.vehicle_number }}</td>
+            <td>{{ v.violation_type }}</td>
+            <td>{{ v.location }}</td>
+            <td>{{ v.violation_date.strftime('%d-%m-%Y') }}</td>
+            <td>₹{{ "%.2f"|format(v.fine_amount) }}</td>
+            <td>
+              {% if v.status == 'Paid' %}
+                <span class="badge text-bg-success">Paid</span>
+              {% else %}
+                <span class="badge text-bg-danger">Unpaid</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('challan', challan_id=v.challan_id) }}" class="btn btn-outline-primary">
+                  <i class="bi bi-qr-code"></i> Challan
+                </a>
+                <form method="POST" action="{{ url_for('update_status', violation_id=v.id) }}" class="d-inline">
+                  {% if v.status == 'Unpaid' %}
+                  <button type="submit" class="btn btn-outline-success">
+                    <i class="bi bi-check-circle"></i> Mark Paid
+                  </button>
+                  {% else %}
+                  <button type="submit" class="btn btn-outline-warning">
+                    <i class="bi bi-arrow-counterclockwise"></i> Mark Unpaid
+                  </button>
+                  {% endif %}
+                </form>
+                <form method="POST" action="{{ url_for('delete_violation', violation_id=v.id) }}" class="d-inline"
+                      onsubmit="return confirm('Delete this violation record permanently?');">
+                  <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted p-4 mb-0">No violation records match your search.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
